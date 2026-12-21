@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0614">
+<title>Karaoke Night</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0614; --pink:#ff2d9a; --violet:#8a4dff; --cyan:#27d3ff; --gold:#ffc83d;
+  --card:rgba(255,255,255,.06); --line:rgba(255,255,255,.14); --text:#f6f1ff; --muted:#b7a9d6;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:'Poppins',system-ui,sans-serif;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+a{color:var(--cyan)}
+
+/* ---------- POZADINA: scena, reflektori, mikrofoni ---------- */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+  background:
+   radial-gradient(1100px 600px at 50% -10%, rgba(138,77,255,.45), transparent 60%),
+   radial-gradient(800px 500px at 100% 100%, rgba(255,45,154,.28), transparent 60%),
+   radial-gradient(700px 500px at 0% 85%, rgba(39,211,255,.18), transparent 60%),
+   var(--bg)}
+.beam{position:absolute;top:-8%;width:300px;height:125%;transform-origin:50% 0;
+  background:linear-gradient(to bottom,rgba(255,255,255,.22),rgba(255,255,255,0) 75%);
+  clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);mix-blend-mode:screen;filter:blur(2px);opacity:.55}
+.beam.b1{left:6%;background:linear-gradient(to bottom,rgba(255,45,154,.55),transparent 75%);animation:swingA 9s ease-in-out infinite}
+.beam.b2{left:38%;background:linear-gradient(to bottom,rgba(138,77,255,.6),transparent 75%);animation:swingB 11s ease-in-out infinite}
+.beam.b3{right:4%;background:linear-gradient(to bottom,rgba(39,211,255,.5),transparent 75%);animation:swingA 13s ease-in-out infinite reverse}
+@keyframes swingA{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(14deg)}}
+@keyframes swingB{0%,100%{transform:rotate(12deg)}50%{transform:rotate(-14deg)}}
+
+.mic{position:absolute;color:var(--pink);fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;
+  filter:drop-shadow(0 0 10px currentColor);animation:floaty 9s ease-in-out infinite}
+.mic.m1{left:-1%;top:10%;width:150px;transform:rotate(-24deg);opacity:.20}
+.mic.m2{right:2%;top:6%;width:110px;color:var(--cyan);transform:rotate(20deg);opacity:.20;animation-delay:-3s}
+.mic.m3{left:8%;bottom:4%;width:120px;color:var(--violet);transform:rotate(14deg);opacity:.25;animation-delay:-5s}
+.mic.m4{right:-1%;bottom:8%;width:190px;transform:rotate(-18deg);opacity:.17;animation-delay:-2s}
+.mic.m5{left:46%;top:44%;width:80px;color:var(--gold);transform:rotate(30deg);opacity:.09;animation-delay:-6s}
+@keyframes floaty{0%,100%{translate:0 0}50%{translate:0 -18px}}
+
+.dot{position:absolute;border-radius:50%;filter:blur(8px);animation:pulse 6s ease-in-out infinite}
+.dot.d1{width:60px;height:60px;left:20%;top:30%;background:rgba(255,45,154,.35)}
+.dot.d2{width:40px;height:40px;right:22%;top:56%;background:rgba(39,211,255,.35);animation-delay:-2s}
+.dot.d3{width:70px;height:70px;left:60%;top:12%;background:rgba(138,77,255,.35);animation-delay:-4s}
+.dot.d4{width:34px;height:34px;left:12%;top:68%;background:rgba(255,200,61,.3);animation-delay:-1s}
+@keyframes pulse{0%,100%{opacity:.35;transform:scale(1)}50%{opacity:.9;transform:scale(1.35)}}
+.floor{position:absolute;left:-10%;right:-10%;bottom:-35%;height:55%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,45,154,.35),transparent 70%);filter:blur(10px)}
+
+@media (prefers-reduced-motion:reduce){.beam,.mic,.dot{animation:none}}
+
+/* ---------- LAYOUT ---------- */
+#app{max-width:640px;margin:0 auto;padding:22px 16px 90px}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.brand{font-family:'Bungee',cursive;font-size:18px;color:#fff;text-decoration:none;letter-spacing:.5px;
+  text-shadow:0 0 12px var(--pink)}
+.brand span{color:var(--pink)}
+.hero{text-align:center;padding-top:6vh}
+.badge{display:inline-block;font-size:11px;letter-spacing:.28em;font-weight:600;padding:6px 14px;border:1px solid var(--line);
+  border-radius:999px;color:var(--cyan);background:rgba(39,211,255,.08);margin-bottom:18px}
+.neon{font-family:'Bungee',cursive;font-weight:400;margin:0 0 10px;font-size:clamp(46px,14vw,86px);line-height:.95;color:#fff;
+  text-shadow:0 0 6px #fff,0 0 18px var(--pink),0 0 42px var(--pink),0 0 80px var(--violet)}
+.sub{color:var(--muted);margin:0 auto 26px;max-width:380px}
+h2{font-family:'Bungee',cursive;font-weight:400;font-size:22px;margin:26px 0 12px;text-shadow:0 0 14px rgba(255,45,154,.6)}
+h3{margin:0;font-size:17px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);box-shadow:0 10px 40px rgba(0,0,0,.35);text-align:left}
+form.card{display:grid;gap:12px}
+label{display:grid;gap:6px;font-size:13px;color:var(--muted);font-weight:500}
+input[type=text],input[type=number]{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(8,3,20,.55);color:var(--text);font:inherit;font-size:16px;outline:none;transition:.2s}
+input[type=text]:focus,input[type=number]:focus{border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,45,154,.25)}
+.btn{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:700;font-size:16px;color:#fff;padding:14px 18px;border-radius:14px;
+  background:linear-gradient(135deg,var(--pink),var(--violet));box-shadow:0 8px 26px rgba(255,45,154,.4);transition:.18s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(255,45,154,.55)}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.small{padding:10px 14px;font-size:14px;border-radius:12px}
+.btn.ghost{background:rgba(255,255,255,.08);box-shadow:none;border:1px solid var(--line)}
+.btn.google{background:#fff;color:#222;box-shadow:0 8px 26px rgba(255,255,255,.18)}
+.link{display:inline-block;margin-top:22px;color:var(--muted);text-decoration:none;font-size:14px}
+.link:hover{color:#fff}
+.err{color:#ff8aa8;margin:0;min-height:18px;font-size:14px}
+.muted{color:var(--muted)} .center{text-align:center}
+
+/* ---------- OCENJIVAC ---------- */
+.evhead{text-align:center;margin-bottom:18px}
+.evhead .neon{font-size:clamp(30px,9vw,48px)}
+.status{display:inline-block;font-size:12px;font-weight:600;padding:5px 12px;border-radius:999px;margin-top:6px}
+.status.open{background:rgba(60,255,160,.12);color:#6dffb4;border:1px solid rgba(60,255,160,.4)}
+.status.closed{background:rgba(255,80,110,.12);color:#ff8aa8;border:1px solid rgba(255,80,110,.4)}
+.team{margin-bottom:14px}
+.team-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.num{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:50%;font-family:'Bungee',cursive;
+  background:linear-gradient(135deg,var(--pink),var(--violet));box-shadow:0 0 16px rgba(255,45,154,.6)}
+.team-top h3{flex:1;word-break:break-word}
+.pill{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--muted);white-space:nowrap}
+.pill.ok{background:rgba(60,255,160,.14);color:#6dffb4}
+.slider-row{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.val{font-family:'Bungee',cursive;font-size:30px;min-width:64px;text-align:right;color:var(--gold);text-shadow:0 0 14px rgba(255,200,61,.6)}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:12px;border-radius:99px;outline:none;
+  background:linear-gradient(90deg,var(--pink) var(--p,0%),#2a1d44 var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:0;
+  box-shadow:0 0 0 5px rgba(255,45,154,.45),0 0 18px var(--pink);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#fff;border:0;
+  box-shadow:0 0 0 5px rgba(255,45,154,.45),0 0 18px var(--pink);cursor:pointer}
+input[type=range]:disabled{opacity:.4}
+.team .btn{width:100%}
+
+/* ---------- ADMIN ---------- */
+.inline{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.inline label{flex:1;min-width:140px}
+.inline label.narrow{flex:0 0 100px;min-width:90px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.chip{appearance:none;cursor:pointer;font:inherit;font-size:14px;color:var(--text);background:rgba(255,255,255,.07);border:1px solid var(--line);
+  padding:9px 14px;border-radius:999px;transition:.15s}
+.chip:hover{border-color:var(--pink)}
+.chip.on{background:linear-gradient(135deg,var(--pink),var(--violet));border-color:transparent;box-shadow:0 0 16px rgba(255,45,154,.5)}
+.codecard{text-align:center}
+.codecard small{color:var(--muted);letter-spacing:.2em;font-size:11px;font-weight:600}
+.code{font-family:'Bungee',cursive;font-size:clamp(40px,13vw,64px);letter-spacing:.12em;margin:6px 0 10px;color:#fff;
+  text-shadow:0 0 8px var(--cyan),0 0 26px var(--cyan)}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.row{display:flex;align-items:center;gap:12px;padding:14px;margin-bottom:10px;border-radius:16px;border:1px solid var(--line);background:var(--card);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);position:relative;overflow:hidden}
+.row .bar{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(255,45,154,.35),rgba(138,77,255,.1));z-index:0;transition:width .6s}
+.row>*:not(.bar){position:relative;z-index:1}
+.rank{width:40px;text-align:center;font-family:'Bungee',cursive;font-size:20px}
+.rname{flex:1;min-width:0}
+.rname b{display:block;word-break:break-word}
+.rname span{font-size:12px;color:var(--muted)}
+.score{font-family:'Bungee',cursive;font-size:24px;color:var(--gold);text-shadow:0 0 12px rgba(255,200,61,.55)}
+.row.first{border-color:rgba(255,200,61,.6);box-shadow:0 0 30px rgba(255,200,61,.25)}
+.x{appearance:none;border:0;background:rgba(255,255,255,.08);color:var(--muted);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:14px}
+.x:hover{background:rgba(255,80,110,.3);color:#fff}
+
+.toast{position:fixed;left:50%;bottom:26px;translate:-50% 30px;opacity:0;pointer-events:none;transition:.3s;
+  background:rgba(20,10,40,.95);border:1px solid var(--pink);padding:12px 20px;border-radius:999px;font-weight:600;box-shadow:0 0 24px rgba(255,45,154,.5);z-index:50}
+.toast.show{opacity:1;translate:-50% 0}
+.warn{border-color:rgba(255,200,61,.6)}
+</style>
+</head>
+<body>
+
+<div class="bg" aria-hidden="true">
+  <svg width="0" height="0" style="position:absolute">
+    <symbol id="mic" viewBox="0 0 64 128">
+      <circle cx="32" cy="30" r="22"/>
+      <path d="M12 22h40M10 32h44M13 42h38M32 8v44M20 12v36M44 12v36"/>
+      <rect x="21" y="52" width="22" height="9" rx="3"/>
+      <path d="M24 61h16l-4 56q-4 7-8 0z"/>
+      <path d="M30 72h4M30 82h4M30 92h4"/>
+    </symbol>
+  </svg>
+  <div class="beam b1"></div><div class="beam b2"></div><div class="beam b3"></div>
+  <div class="dot d1"></div><div class="dot d2"></div><div class="dot d3"></div><div class="dot d4"></div>
+  <svg class="mic m1" viewBox="0 0 64 128"><use href="#mic"/></svg>
+  <svg class="mic m2" viewBox="0 0 64 128"><use href="#mic"/></svg>
+  <svg class="mic m3" viewBox="0 0 64 128"><use href="#mic"/></svg>
+  <svg class="mic m4" viewBox="0 0 64 128"><use href="#mic"/></svg>
+  <svg class="mic m5" viewBox="0 0 64 128"><use href="#mic"/></svg>
+  <div class="floor"></div>
+</div>
+
+<div id="app"></div>
+<div id="toast" class="toast"></div>
+<noscript><p style="padding:20px">Potreban je JavaScript.</p></noscript>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, signInAnonymously, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, addDoc, collection, onSnapshot, query, orderBy, where, updateDoc, deleteDoc, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+/* ===== OVDE ZAMENI 4 VREDNOSTI IZ FIREBASE-A (Project settings -> Your apps -> firebaseConfig) ===== */
+const firebaseConfig = {
+  apiKey: "OVDE_API_KEY",
+  authDomain: "OVDE_AUTH_DOMAIN",
+  projectId: "OVDE_PROJECT_ID",
+  appId: "OVDE_APP_ID"
+};
+/* ================================================================================================ */
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const app = $("#app");
+let subs = [];
+function clearSubs() { subs.forEach(u => { try { u(); } catch {} }); subs = []; }
+let toastT;
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2200);
+}
+const topbar = (right = "") => `<div class="topbar"><a class="brand" href="#/">🎤 Karaoke<span>Night</span></a>${right}</div>`;
+const fmt = n => (Math.round(n * 100) / 100).toString().replace(".", ",");
+
+if (firebaseConfig.apiKey.startsWith("OVDE")) {
+  app.innerHTML = `${topbar()}<div class="card warn"><h3>Fali Firebase podešavanje</h3>
+  <p class="muted">Otvori fajl <b>index.html</b> na GitHub-u (ikonica olovke) i na vrhu skripte zameni 4 vrednosti
+  (apiKey, authDomain, projectId, appId) onima iz Firebase konzole. Zatim klikni Commit.</p></div>`;
+  throw new Error("Firebase config nije popunjen");
+}
+
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const db = getFirestore(fbApp);
+
+/* ===================== USMERAVANJE ===================== */
+window.addEventListener("hashchange", route);
+route();
+
+function route() {
+  clearSubs();
+  window.scrollTo(0, 0);
+  const h = location.hash || "#/";
+  if (h.startsWith("#/judge/")) return renderJudge(decodeURIComponent(h.slice(8)));
+  if (h.startsWith("#/admin")) return renderAdmin();
+  return renderHome();
+}
+
+/* ===================== POCETNA (ulaz za ocenjivace) ===================== */
+function renderHome() {
+  let savedName = "";
+  try { savedName = localStorage.getItem("kn_name") || ""; } catch {}
+  app.innerHTML = `
+  <section class="hero">
+    <div class="badge">LIVE KARAOKE</div>
+    <h1 class="neon">Karaoke<br>Night</h1>
+    <p class="sub">Uđi kao član žirija, upiši kod takmičenja i daj poene svakom timu.</p>
+    <form id="joinForm" class="card">
+      <label>Tvoje ime<input id="jn" type="text" autocomplete="name" required maxlength="40" value="${esc(savedName)}" placeholder="npr. Marko"></label>
+      <label>Kod takmičenja<input id="jc" type="text" required maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="npr. K7M2QX"></label>
+      <button class="btn" type="submit">🎤 Uđi u žiri</button>
+      <p class="err" id="err"></p>
+    </form>
+    <a class="link" href="#/admin">Admin prijava →</a>
+  </section>`;
+  $("#joinForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const err = $("#err"); err.textContent = "";
+    const btn = e.target.querySelector("button"); btn.disabled = true;
+    try {
+      await auth.authStateReady();
+      if (!auth.currentUser) await signInAnonymously(auth);
+      const uid = auth.currentUser.uid;
+      const name = $("#jn").value.trim();
+      const code = $("#jc").value.trim().toUpperCase();
+      const cs = await getDoc(doc(db, "joinCodes", code));
+      if (!cs.exists()) { err.textContent = "Pogrešan kod."; btn.disabled = false; return; }
+      const { eventId } = cs.data();
+      const jRef = doc(db, "events", eventId, "judges", uid);
+      const js = await getDoc(jRef);
+      if (!js.exists()) await setDoc(jRef, { name, code, joinedAt: serverTimestamp() });
+      try { localStorage.setItem("kn_name", name); } catch {}
+      location.hash = "#/judge/" + encodeURIComponent(eventId);
+    } catch (ex) {
+      err.textContent = "Greška: " + (ex.message || ex);
+      btn.disabled = false;
+    }
+  });
+}
+
+/* ===================== EKRAN ZA OCENJIVACE ===================== */
+async function renderJudge(eventId) {
+  app.innerHTML = `${topbar()}<p class="muted center">Učitavanje…</p>`;
+  await auth.authStateReady();
+  if (!auth.currentUser) await signInAnonymously(auth);
+  const uid = auth.currentUser.uid;
+  let ev = null, teams = [], mine = {}, draft = {};
+
+  app.innerHTML = `${topbar()}<div id="head" class="evhead"></div><div id="list"></div>`;
+  const head = $("#head"), list = $("#list");
+
+  function drawHead() {
+    const closed = ev.status === "closed";
+    head.innerHTML = `<h1 class="neon">${esc(ev.name)}</h1>
+      <p class="muted" style="margin:6px 0">Poeni od 0 do ${ev.maxScore}</p>
+      <span class="status ${closed ? "closed" : "open"}">${closed ? "OCENJIVANJE ZATVORENO" : "● OCENJIVANJE JE OTVORENO"}</span>`;
+  }
+  function draw() {
+    if (!ev) return;
+    drawHead();
+    const closed = ev.status === "closed";
+    if (!teams.length) { list.innerHTML = `<div class="card center muted">Još nema timova. Sačekaj da ih admin doda.</div>`; return; }
+    list.innerHTML = teams.map((t, i) => {
+      const has = mine[t.id] !== undefined;
+      const cur = draft[t.id] ?? mine[t.id] ?? 0;
+      const p = ev.maxScore ? (cur / ev.maxScore) * 100 : 0;
+      return `<div class="card team" data-id="${t.id}">
+        <div class="team-top"><div class="num">${i + 1}</div><h3>${esc(t.name)}</h3>
+          <span class="pill ${has ? "ok" : ""}">${has ? "✓ " + fmt(mine[t.id]) : "neocenjeno"}</span></div>
+        <div class="slider-row">
+          <input type="range" min="0" max="${ev.maxScore}" step="0.5" value="${cur}" style="--p:${p}%" ${closed ? "disabled" : ""}>
+          <div class="val">${fmt(cur)}</div>
+        </div>
+        <button class="btn" data-save ${closed ? "disabled" : ""}>${has ? "Promeni ocenu" : "Sačuvaj ocenu"}</button>
+      </div>`;
+    }).join("");
+  }
+
+  list.addEventListener("input", e => {
+    const r = e.target; if (!r.matches("input[type=range]")) return;
+    const card = r.closest(".team"), id = card.dataset.id, v = Number(r.value);
+    draft[id] = v;
+    r.style.setProperty("--p", (ev.maxScore ? (v / ev.maxScore) * 100 : 0) + "%");
+    card.querySelector(".val").textContent = fmt(v);
+  });
+  list.addEventListener("click", async e => {
+    const b = e.target.closest("[data-save]"); if (!b) return;
+    const card = b.closest(".team"), id = card.dataset.id;
+    const points = Number(card.querySelector("input[type=range]").value);
+    try {
+      await setDoc(doc(db, "events", eventId, "scores", uid + "_" + id), { judgeId: uid, teamId: id, points, updatedAt: serverTimestamp() });
+      toast("Ocena sačuvana ✓");
+    } catch { toast("Nije sačuvano (možda je zatvoreno)"); }
+  });
+
+  subs.push(onSnapshot(doc(db, "events", eventId), s => {
+    if (!s.exists()) { app.innerHTML = `${topbar()}<div class="card center">Takmičenje nije pronađeno.</div>`; return; }
+    ev = s.data(); draw();
+  }, () => { app.innerHTML = `${topbar()}<div class="card center">Nemaš pristup ovom takmičenju. Uđi preko koda.</div>`; }));
+  subs.push(onSnapshot(query(collection(db, "events", eventId, "teams"), orderBy("order")), s => {
+    teams = s.docs.map(d => ({ id: d.id, ...d.data() })); draw();
+  }));
+  subs.push(onSnapshot(query(collection(db, "events", eventId, "scores"), where("judgeId", "==", uid)), s => {
+    mine = {}; s.docs.forEach(d => { mine[d.data().teamId] = d.data().points; }); draw();
+  }));
+}
+
+/* ===================== ADMIN ===================== */
+function renderAdmin() {
+  app.innerHTML = `${topbar()}<p class="muted center">Učitavanje…</p>`;
+  subs.push(onAuthStateChanged(auth, user => {
+    if (!user || user.isAnonymous) return adminLogin();
+    adminPanel(user);
+  }));
+}
+
+function adminLogin() {
+  app.innerHTML = `<section class="hero">
+    <div class="badge">ADMIN</div>
+    <h1 class="neon" style="font-size:clamp(40px,12vw,64px)">Backstage</h1>
+    <p class="sub">Prijavi se da napraviš takmičenje, dodaš timove i pratiš rang listu uživo.</p>
+    <div class="card" style="display:grid;gap:12px">
+      <button class="btn google" id="gl">Prijavi se preko Google-a</button>
+      <p class="err" id="err"></p>
+    </div>
+    <a class="link" href="#/">← Nazad na ulaz za žiri</a></section>`;
+  $("#gl").addEventListener("click", async () => {
+    try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+    catch (ex) { $("#err").textContent = "Prijava nije uspela: " + (ex.code || ex.message); }
+  });
+}
+
+let panelSubs = [];
+function adminPanel(user) {
+  panelSubs.forEach(u => { try { u(); } catch {} }); panelSubs = [];
+  let events = [], selId = null, teams = [], scores = [], evSubs = [];
+
+  app.innerHTML = `${topbar(`<button class="btn small ghost" id="out">Odjava</button>`)}
+    <h2>Novo takmičenje</h2>
+    <form id="evForm" class="card inline">
+      <label>Naziv<input id="evName" type="text" required maxlength="60" placeholder="npr. Karaoke veče"></label>
+      <label class="narrow">Max poena<input id="evMax" type="number" min="1" max="100" value="10"></label>
+      <button class="btn" type="submit">Napravi</button>
+    </form>
+    <h2>Moja takmičenja</h2>
+    <div id="evList" class="chips"></div>
+    <div id="evBox" hidden>
+      <div class="card codecard">
+        <small>KOD ZA OCENJIVAČE</small>
+        <div class="code" id="evCode"></div>
+        <div class="muted" id="evTitle" style="margin-bottom:12px"></div>
+        <div class="actions">
+          <button class="btn small ghost" id="copyCode">Kopiraj kod</button>
+          <button class="btn small ghost" id="copyUrl">Kopiraj adresu sajta</button>
+          <button class="btn small" id="toggle"></button>
+        </div>
+      </div>
+      <h2>Dodaj tim</h2>
+      <form id="teamForm" class="card inline">
+        <label>Ime tima<input id="teamName" type="text" required maxlength="60" placeholder="npr. Zvezde večeri"></label>
+        <button class="btn" type="submit">Dodaj</button>
+      </form>
+      <h2>Rang lista</h2>
+      <div id="board"></div>
+    </div>`;
+
+  $("#out").addEventListener("click", () => signOut(auth));
+
+  $("#evForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const bytes = crypto.getRandomValues(new Uint8Array(6));
+    const code = Array.from(bytes, b => alphabet[b % alphabet.length]).join("");
+    try {
+      const ref = await addDoc(collection(db, "events"), {
+        name: $("#evName").value.trim(), ownerId: user.uid, joinCode: code, status: "open",
+        maxScore: Number($("#evMax").value) || 10, createdAt: serverTimestamp()
+      });
+      await setDoc(doc(db, "joinCodes", code), { eventId: ref.id, ownerId: user.uid });
+      $("#evName").value = "";
+      selectEvent(ref.id);
+      toast("Takmičenje napravljeno ✓");
+    } catch (ex) { toast("Greška: " + (ex.code || ex.message)); }
+  });
+
+  $("#evList").addEventListener("click", e => {
+    const c = e.target.closest("[data-ev]"); if (c) selectEvent(c.dataset.ev);
+  });
+  $("#copyCode").addEventListener("click", () => copy(curEv()?.joinCode, "Kod kopiran"));
+  $("#copyUrl").addEventListener("click", () => copy(location.origin + "/", "Adresa kopirana"));
+  $("#toggle").addEventListener("click", async () => {
+    const ev = curEv(); if (!ev) return;
+    await updateDoc(doc(db, "events", ev.id), { status: ev.status === "open" ? "closed" : "open" });
+  });
+  $("#teamForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const name = $("#teamName").value.trim(); if (!name || !selId) return;
+    await addDoc(collection(db, "events", selId, "teams"), { name, order: teams.length + 1, createdAt: serverTimestamp() });
+    $("#teamName").value = "";
+  });
+  $("#board").addEventListener("click", async e => {
+    const x = e.target.closest("[data-del]"); if (!x) return;
+    if (confirm("Obrisati ovaj tim?")) await deleteDoc(doc(db, "events", selId, "teams", x.dataset.del));
+  });
+
+  const curEv = () => events.find(e => e.id === selId);
+  async function copy(text, msg) {
+    try { await navigator.clipboard.writeText(text); toast(msg + " ✓"); } catch { toast(text); }
+  }
+
+  function drawEvents() {
+    $("#evList").innerHTML = events.length
+      ? events.map(e => `<button class="chip ${e.id === selId ? "on" : ""}" data-ev="${e.id}">${esc(e.name)}</button>`).join("")
+      : `<span class="muted">Još nemaš takmičenja. Napravi prvo iznad.</span>`;
+  }
+  function drawEvent() {
+    const ev = curEv(), box = $("#evBox");
+    if (!ev) { box.hidden = true; return; }
+    box.hidden = false;
+    $("#evCode").textContent = ev.joinCode;
+    $("#evTitle").textContent = `${ev.name} · max ${ev.maxScore} poena · ${ev.status === "open" ? "otvoreno" : "zatvoreno"}`;
+    $("#toggle").textContent = ev.status === "open" ? "Zatvori ocenjivanje" : "Ponovo otvori";
+  }
+  function drawBoard() {
+    const ev = curEv(); if (!ev) return;
+    const max = ev.maxScore || 10;
+    const rows = teams.map(t => {
+      const s = scores.filter(x => x.teamId === t.id);
+      const sum = s.reduce((a, b) => a + Number(b.points || 0), 0);
+      return { ...t, sum, count: s.length, avg: s.length ? sum / s.length : 0 };
+    }).sort((a, b) => b.avg - a.avg || b.sum - a.sum);
+    if (!rows.length) { $("#board").innerHTML = `<div class="card center muted">Dodaj prvi tim iznad.</div>`; return; }
+    const medals = ["🥇", "🥈", "🥉"];
+    $("#board").innerHTML = rows.map((r, i) => `
+      <div class="row ${i === 0 && r.count ? "first" : ""}">
+        <div class="bar" style="width:${Math.min(100, (r.avg / max) * 100)}%"></div>
+        <div class="rank">${r.count && i < 3 ? medals[i] : i + 1}</div>
+        <div class="rname"><b>${esc(r.name)}</b><span>zbir ${fmt(r.sum)} · ocena: ${r.count}</span></div>
+        <div class="score">${fmt(r.avg)}</div>
+        <button class="x" data-del="${r.id}" title="Obriši tim">✕</button>
+      </div>`).join("");
+  }
+
+  function selectEvent(id) {
+    evSubs.forEach(u => u()); evSubs = []; teams = []; scores = [];
+    selId = id; drawEvents(); drawEvent(); drawBoard();
+    evSubs.push(onSnapshot(query(collection(db, "events", id, "teams"), orderBy("order")), s => {
+      teams = s.docs.map(d => ({ id: d.id, ...d.data() })); drawBoard();
+    }));
+    evSubs.push(onSnapshot(collection(db, "events", id, "scores"), s => {
+      scores = s.docs.map(d => d.data()); drawBoard();
+    }));
+  }
+
+  panelSubs.push(() => evSubs.forEach(u => u()));
+  panelSubs.push(onSnapshot(query(collection(db, "events"), where("ownerId", "==", user.uid)), s => {
+    events = s.docs.map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+    if (!selId && events.length) return selectEvent(events[0].id);
+    drawEvents(); drawEvent(); drawBoard();
+  }));
+  subs.push(() => { panelSubs.forEach(u => { try { u(); } catch {} }); panelSubs = []; });
+}
+</script>
+</body>
+</html>
