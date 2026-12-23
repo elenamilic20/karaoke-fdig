@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#07060F">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<title>Pregled izveštaja</title>
+</head>
+<body>
+<header class="site"><div class="in">
+  <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9A57E6"/><stop offset="1" stop-color="#5B22A6"/></linearGradient></defs><path d="M32 3C20 3 11 13 11 26v7c0 5 2 9 6 12L9 60h46l-8-15c4-3 6-7 6-12v-7C53 13 44 3 32 3z" fill="url(#hg)"/><path d="M32 17c-9 0-16 6-16 14 0 6 3 10 7 12-5 2-10 5-12 17h42c-2-12-7-15-12-17 4-2 7-6 7-14 0-8-7-12-16-12z" fill="#07060F"/><ellipse cx="25" cy="32" rx="5" ry="3" fill="#E6D5FF" transform="rotate(8 25 32)"/><ellipse cx="39" cy="32" rx="5" ry="3" fill="#E6D5FF" transform="rotate(-8 39 32)"/></svg><span class="word">Tajna<b>Misija</b></span></div>
+  <div class="crumb"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span>Organizatori</span></div>
+  <span class="org">FON Digital</span>
+</div></header>
+<main class="wide">
+  <div class="admin-head"><h1>Pregled <em>izveštaja</em></h1></div>
+
+  <section id="login" class="card" style="max-width:480px;margin:56px auto 0;text-align:center">
+    <span class="target" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor"><circle cx="24" cy="24" r="14"/><circle cx="24" cy="24" r="2" fill="currentColor"/><path d="M24 2v12M24 34v12M2 24h12M34 24h12"/></svg></span>
+    <p style="margin:0 0 18px">Prijavi se Google nalogom organizatora da vidiš sve unose.</p>
+    <button type="button" id="signin">Prijavi se preko Google-a</button>
+    <p class="msg err hidden" id="loginErr" role="alert" style="margin-top:14px"></p>
+  </section>
+
+  <section id="panel" class="hidden">
+    <div class="bar">
+      <input type="text" id="q" placeholder="Pretraži po imenu, zadatku ili odgovoru" aria-label="Pretraga">
+      <span class="count" id="count"></span>
+      <button type="button" id="reveal">Otvori pregled za sve</button>
+      <button type="button" id="csv" class="ghost">Preuzmi CSV</button>
+      <button type="button" id="signout" class="ghost">Odjavi se</button>
+    </div>
+    <p class="note-line" id="revealNote"></p>
+    <div class="grid" id="grid"></div>
+    <p id="empty" class="lead hidden">Još nema unosa.</p>
+  </section>
+</main>
+
+<dialog id="lightbox"><img alt="Uvećana slika"></dialog>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, query, orderBy, onSnapshot, doc, getDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { firebaseConfig } from "./firebase-config.js";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app), db = getFirestore(app);
+const $ = (id) => document.getElementById(id);
+
+let entries = [], unsub = null, unsubReveal = null, revealed = false;
+const urlCache = new Map();
+
+$("signin").onclick = async () => {
+  $("loginErr").classList.add("hidden");
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch (e) { loginError("Prijava nije uspela. Pokušaj ponovo."); }
+};
+$("signout").onclick = () => signOut(auth);
+
+function loginError(t){ const e=$("loginErr"); e.textContent=t; e.classList.remove("hidden"); }
+
+onAuthStateChanged(auth, (user) => {
+  if (unsub) { unsub(); unsub = null; }
+  if (unsubReveal) { unsubReveal(); unsubReveal = null; }
+  if (!user) { $("login").classList.remove("hidden"); $("panel").classList.add("hidden"); return; }
+  $("login").classList.add("hidden"); $("panel").classList.remove("hidden");
+  unsubReveal = onSnapshot(doc(db, "settings", "reveal"),
+    (s) => { revealed = s.exists() && s.data().open === true; renderReveal(); },
+    () => {});
+  unsub = onSnapshot(query(collection(db, "submissions"), orderBy("createdAt", "desc")),
+    (snap) => { entries = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); },
+    (err) => {
+      console.error(err);
+      signOut(auth).then(() => loginError("Ovaj nalog nema pristup. Prijavi se nalogom organizatora čiji je email upisan u pravila."));
+    });
+});
+
+function renderReveal(){
+  $("reveal").textContent = revealed ? "Zatvori pregled za sve" : "Otvori pregled za sve";
+  $("revealNote").textContent = revealed
+    ? "Pregled je OTVOREN: svako ko ima link vidi sve unose na adresi /misije."
+    : "Pregled je zatvoren: unose vidiš samo ti. Javna stranica za sve je /misije.";
+}
+$("reveal").onclick = async () => {
+  const msg = revealed
+    ? "Zatvoriti pregled? Niko osim organizatora neće moći da vidi unose."
+    : "Otvoriti pregled? Svako ko ima link (adresa/misije) moći će da vidi SVE unose i slike. Prvo obriši unose koji ne treba da se vide.";
+  if (!confirm(msg)) return;
+  try { await setDoc(doc(db, "settings", "reveal"), { open: !revealed }); }
+  catch (e) { console.error(e); alert("Promena nije uspela. Proveri da li su nova pravila objavljena u Firebase-u."); }
+};
+
+function fmt(ts){ return ts?.toDate ? ts.toDate().toLocaleString("sr-RS", { dateStyle: "medium", timeStyle: "short" }) : ""; }
+
+function el(tag, props = {}, ...kids){
+  const n = document.createElement(tag);
+  Object.assign(n, props);
+  n.append(...kids);
+  return n;
+}
+
+async function urlFor(id){
+  if (!urlCache.has(id)) urlCache.set(id, getDoc(doc(db, "photos", id)).then(d => d.data().data));
+  return urlCache.get(id);
+}
+
+function card(e){
+  const c = el("article", { className: "entry" },
+    el("h2", { textContent: e.ime }),
+    el("p", { className: "to", textContent: "Zadatak izvršen na: " + e.meta }),
+    el("p", { className: "k", textContent: "Zadatak" }),
+    el("p", { textContent: e.zadatak }));
+  if (e.odgovor) c.append(el("p", { className: "k", textContent: "Odgovor" }), el("p", { textContent: e.odgovor }));
+  if (e.slike?.length) {
+    const pics = el("div", { className: "pics" });
+    c.append(pics);
+    for (const path of e.slike) {
+      urlFor(path).then(u => {
+        const img = el("img", { src: u, alt: "Slika uz zadatak: " + e.ime, loading: "lazy" });
+        img.onclick = () => { $("lightbox").querySelector("img").src = u; $("lightbox").showModal(); };
+        pics.append(img);
+      }).catch(() => {});
+    }
+  }
+  c.append(el("time", { textContent: fmt(e.createdAt) }));
+  const del = el("button", { type: "button", className: "ghost", textContent: "Obriši unos" });
+  del.onclick = async () => {
+    if (!confirm("Obrisati unos osobe " + e.ime + "? Ovo se ne može vratiti.")) return;
+    try {
+      for (const id of e.slike || []) await deleteDoc(doc(db, "photos", id));
+      await deleteDoc(doc(db, "submissions", e.id));
+    } catch (err) { console.error(err); alert("Brisanje nije uspelo."); }
+  };
+  c.append(del);
+  return c;
+}
+
+function filtered(){
+  const q = $("q").value.trim().toLowerCase();
+  if (!q) return entries;
+  return entries.filter(e => [e.ime, e.meta, e.zadatak, e.odgovor].join(" ").toLowerCase().includes(q));
+}
+
+function render(){
+  const list = filtered();
+  $("grid").replaceChildren(...list.map(card));
+  $("count").textContent = list.length + (list.length === entries.length ? "" : " od " + entries.length) + " unosa";
+  $("empty").classList.toggle("hidden", entries.length > 0);
+}
+$("q").addEventListener("input", render);
+$("lightbox").addEventListener("click", () => $("lightbox").close());
+
+$("csv").onclick = () => {
+  const esc = (v) => '"' + String(v ?? "").replaceAll('"', '""') + '"';
+  const rows = [["Ime i prezime","Zadatak","Na kome je izvršen","Odgovor","Broj slika","Vreme"]]
+    .concat(entries.map(e => [e.ime, e.zadatak, e.meta, e.odgovor, e.slike?.length || 0, fmt(e.createdAt)]));
+  const blob = new Blob(["\ufeff" + rows.map(r => r.map(esc).join(",")).join("\n")], { type: "text/csv;charset=utf-8" });
+  const a = el("a", { href: URL.createObjectURL(blob), download: "tajni-zadaci.csv" });
+  a.click();
+};
+</script>
+</body>
+</html>
